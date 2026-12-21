@@ -3,7 +3,7 @@
 # Thin caller of the shared reusable workflow in neibaur-labs/ci-workflows. The
 # logic lives there (one copy for every repository); this file owns the trigger
 # and the paths filter. It arms GitHub auto-merge for Dependabot pull requests
-# that contain only minor or patch npm and uv updates. GitHub then merges the PR
+# that contain only minor or patch npm updates. GitHub then merges the PR
 # once every required status check passes.
 #
 # Policy: neibaur-labs/agent-ops docs/dependabot-auto-merge.md and GOVERNANCE.md
@@ -17,14 +17,14 @@ name: dependabot-auto-merge
 
 on:
   pull_request:
-    # A run that does not start is not billed. npm and uv updates change a
-    # manifest or lockfile; GitHub Actions updates change only
-    # .github/workflows, so they never start a run that could do nothing.
+    # A run that does not start is not billed. npm updates change a manifest
+    # or lockfile; GitHub Actions updates change only .github/workflows, so
+    # they never start a run that could do nothing. uv is not armed: no
+    # required check here gates Python advisories (agent-ops GOVERNANCE.md
+    # section 10, neibaur-labs/agent-ops#317).
     paths:
       - "**/package.json"
       - pnpm-lock.yaml
-      - pyproject.toml
-      - uv.lock
 
 permissions: {}
 
@@ -35,4 +35,4 @@ jobs:
       pull-requests: write
     uses: neibaur-labs/ci-workflows/.github/workflows/dependabot-auto-merge.yml@54372ac4d00e1a431cb3768c0f23bd9d1f164bf3 # v1.2.0
     with:
-      ecosystems: "npm,uv"
+      ecosystems: "npm"
